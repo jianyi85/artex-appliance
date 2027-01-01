@@ -8,7 +8,7 @@ https://github.com/jianyi85/artex-appliance
 The v1.0.0 release publishes the OVA and offline bundle:
 https://github.com/jianyi85/artex-appliance/releases/tag/v1.0.0
 
-GitHub's per-release-asset limit rejects files of 2 GiB or more, so the 3.13 GB OVA and 2.30 GB offline bundle are split into two `.part` files each. Download all four `.part` files plus `SHA256SUMS.parts`, `SHA256SUMS.originals` and `reassemble.py` from the release into one directory, then run:
+GitHub release assets must be under 2 GiB each, so the 3.13 GB OVA and 2.30 GB offline bundle are published as two `.part` files each. Download all four `.part` files plus `SHA256SUMS.parts`, `SHA256SUMS.originals` and `reassemble.py` from the release into one directory, then run:
 
 ```bash
 python3 reassemble.py
@@ -29,5 +29,3 @@ The script verifies each part's SHA256, concatenates the parts, and verifies the
 | `out/artex-console-preview-main.png` | Screenshot of the main-menu preview screen |
 
 The OVA is a standard `ustar` tar containing `artex-appliance.ovf`, `artex-appliance.mf`, `artex-appliance-disk1.vmdk` and `SHA256SUMS`. The disk is 100 GiB, sparse and compressed inside the VMDK.
-
-The [release notes](https://github.com/jianyi85/artex-appliance/releases/tag/v1.0.0) include the original upload rejection message for the whole OVA.

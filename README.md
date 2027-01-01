@@ -19,7 +19,7 @@ The interactive preview, including additional source-derived mockups, is in [`ou
 ## Quick start
 
 1. **Download the release:** https://github.com/jianyi85/artex-appliance/releases/tag/v1.0.0
-   - GitHub's per-release-asset limit rejects files of 2 GiB or more, so the 3.13 GB OVA and 2.30 GB offline bundle are split into two `.part` files each.
+   - GitHub release assets must be under 2 GiB each, so the 3.13 GB OVA and 2.30 GB offline bundle are published as two `.part` files each.
    - Download all four `.part` files plus `SHA256SUMS.parts`, `SHA256SUMS.originals` and `reassemble.py` from the release into one directory, then run:
      ```bash
      python3 reassemble.py
