@@ -1,0 +1,20 @@
+[Unit]
+Description=ARTEX appliance console on serial ttyS0
+After=artex-firstboot.service
+Conflicts=serial-getty@ttyS0.service
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/artex-appliance/bin/artex-console.py
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/ttyS0
+TTYReset=yes
+TTYVHangup=yes
+Restart=always
+RestartSec=3
+Environment=TERM=linux
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

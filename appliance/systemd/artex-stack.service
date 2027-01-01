@@ -1,0 +1,18 @@
+[Unit]
+Description=ARTEX appliance Compose stack
+After=network.target docker.service artex-firstboot.service
+Wants=docker.service
+ConditionPathExists=/var/lib/artex-appliance/config.json
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=ARTEX_APPLIANCE_DIR=/opt/artex-appliance
+Environment=ARTEX_APPLIANCE_STATE_DIR=/var/lib/artex-appliance
+ExecStart=/opt/artex-appliance/bin/artex-stack.sh up
+ExecStop=/opt/artex-appliance/bin/artex-stack.sh down
+TimeoutStartSec=600
+TimeoutStopSec=120
+
+[Install]
+WantedBy=multi-user.target

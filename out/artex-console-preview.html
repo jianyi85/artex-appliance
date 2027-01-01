@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARTEX OVA Appliance — VM Console Preview</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0d10;
+    --chrome: #15191f;
+    --chrome-line: #2a3038;
+    --terminal: #050607;
+    --ink: #f3f0e6;
+    --muted: #9b9689;
+    --faint: #6f6b61;
+    --line: #252b32;
+    --live: #8ce99a;
+    --mockup: #ffd479;
+    --accent: #74b9ff;
+    --ui: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Berkeley Mono", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--ui);
+  }
+
+
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 28px 24px 56px;
+  }
+
+  .top-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .wordmark {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-family: var(--mono);
+  }
+
+  .mark {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+  }
+
+  .mark-sub {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    text-transform: none;
+  }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    flex: 0 0 auto;
+  }
+
+  .dot.live { background: var(--live); box-shadow: 0 0 0 3px rgba(140, 233, 154, 0.12); }
+  .dot.mockup { background: var(--mockup); box-shadow: 0 0 0 3px rgba(255, 212, 121, 0.12); }
+
+  .hero {
+    padding: 34px 0 30px;
+    max-width: 820px;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(30px, 4.2vw, 48px);
+    line-height: 1.06;
+    letter-spacing: -0.035em;
+    font-weight: 600;
+  }
+
+  .hero p {
+    margin: 14px 0 0;
+    max-width: 66ch;
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 216px minmax(0, 1fr);
+    gap: 30px;
+    align-items: start;
+  }
+
+  .screens {
+    position: sticky;
+    top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .screens-head {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+    padding: 10px 8px 8px;
+  }
+
+  .screen-btn {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-left: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font: 13px/1.35 var(--ui);
+    text-align: left;
+    cursor: pointer;
+    transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+  }
+
+  .screen-btn:hover {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .screen-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .screen-btn[aria-current="true"] {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.055);
+    border-left-color: var(--accent);
+  }
+
+  .screen-btn .dot { width: 6px; height: 6px; }
+
+  .viewer {
+    min-width: 0;
+  }
+
+  .console-window {
+    background: var(--chrome);
+    border: 1px solid var(--chrome-line);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+  }
+
+  .console-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 14px;
+    background: #1a1f26;
+    border-bottom: 1px solid var(--chrome-line);
+    font-size: 12px;
+    color: #c9d0da;
+  }
+
+  .console-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .console-title .dot {
+    width: 7px;
+    height: 7px;
+    background: var(--live);
+  }
+
+  .console-title .vm {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .console-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .screen-name {
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 7px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+  }
+
+  .badge.live { color: var(--live); background: rgba(140, 233, 154, 0.07); }
+  .badge.mockup { color: var(--mockup); background: rgba(255, 212, 121, 0.07); }
+
+  .terminal {
+    background: var(--terminal);
+    padding: 20px 18px 22px;
+    max-height: 68vh;
+    overflow: auto;
+    scrollbar-color: #333a42 var(--terminal);
+  }
+
+  #screen {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    white-space: pre;
+    tab-size: 8;
+  }
+
+  .ok { color: var(--live); }
+  .svc { font-weight: 700; }
+
+  .cursor {
+    display: inline-block;
+    width: 0.72em;
+    height: 1.16em;
+    vertical-align: -0.16em;
+    background: var(--ink);
+    animation: blink 1.15s steps(2, start) infinite;
+  }
+
+  @keyframes blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cursor { animation: none; }
+    .screen-btn { transition: none; }
+  }
+
+  .notes {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .note-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .note-kind {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.07em;
+    color: var(--live);
+  }
+
+  .note-kind.mockup { color: var(--mockup); }
+
+  .note-title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  #caption {
+    margin: 8px 0 0;
+    max-width: 78ch;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .fine {
+    margin: 14px 0 0;
+    max-width: 82ch;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--faint);
+  }
+
+  @media (max-width: 820px) {
+    .page { padding: 20px 16px 40px; }
+    .top-line { align-items: flex-start; flex-direction: column; }
+    .hero { padding: 24px 0 22px; }
+    .workspace { grid-template-columns: 1fr; gap: 18px; }
+    .screens {
+      position: static;
+      flex-direction: row;
+      overflow-x: auto;
+      gap: 6px;
+      padding: 8px 0;
+      border-top: 0;
+    }
+    .screens-head { display: none; }
+    .screen-btn {
+      width: auto;
+      flex: 0 0 auto;
+      padding: 7px 10px;
+      border-left: 0;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+    }
+    .screen-btn[aria-current="true"] { border-left-color: transparent; border-bottom-color: var(--accent); }
+    .terminal { padding: 14px 12px 16px; }
+    #screen { font-size: 11px; line-height: 1.5; }
+    .console-bar { padding: 8px 10px; }
+    .screen-name { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="top-line">
+      <div class="wordmark">
+        <span class="mark">ARTEX</span>
+        <span class="mark-sub">OVA appliance</span>
+      </div>
+      <div class="legend" aria-label="Provenance legend">
+        <span class="legend-item"><i class="dot live" aria-hidden="true"></i>Live capture</span>
+        <span class="legend-item"><i class="dot mockup" aria-hidden="true"></i>Mockup — reconstructed from source</span>
+      </div>
+    </div>
+    <div class="hero">
+      <h1>VM console preview</h1>
+      <p>Boot and login, the appliance menu, stack health, network and time settings, accounts, updates and rollback — shown as they appear in the VM’s text console on tty1 and serial ttyS0.</p>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <nav class="screens" id="screens" aria-label="Console screens">
+      <div class="screens-head">Screens</div>
+      <!-- Buttons are inserted by script from the screen list. -->
+    </nav>
+
+    <section class="viewer" aria-label="Console preview">
+      <div class="console-window" id="console-window">
+        <div class="console-bar">
+          <div class="console-title">
+            <span class="dot" aria-hidden="true"></span>
+            <span>VM Console</span>
+            <span class="vm">artex-appliance</span>
+          </div>
+          <div class="console-meta">
+            <span class="screen-name" id="screen-name"></span>
+            <span class="badge" id="badge"></span>
+          </div>
+        </div>
+        <div class="terminal" id="terminal" tabindex="0" aria-label="Console screen text">
+          <pre id="screen"></pre>
+        </div>
+      </div>
+
+      <div class="notes">
+        <div class="note-head">
+          <span class="note-kind" id="note-kind"></span>
+          <span class="note-title" id="note-title"></span>
+        </div>
+        <p id="caption"></p>
+      </div>
+
+      <p class="fine">
+        The appliance console itself uses plain text: 72-character <code>=</code> headers, numbered menus, and no ANSI colour in <code>console_app.py</code>. Systemd boot colours come from the OS boot log. The VM Console bar above is preview chrome, not part of the appliance console. Boot/login, main menu and status are live excerpts from the serial boot logs; the other screens are reconstructed from the source and labelled as mockups. Example input is shown after prompts. Password input is hidden on the console (termios echo-off), so those prompts are shown without echo. A real 80-column serial console wraps long lines; this preview shows the raw text stream.
+      </p>
+    </section>
+  </main>
+</div>
+
+<script>
+  const screens = [
+    {
+      id: "boot-login",
+      label: "Boot & login",
+      kind: "live",
+      badge: "LIVE CAPTURE",
+      caption: "Abridged excerpt from the BIOS boot test serial log (serial-boot.log): GRUB, kernel console setup, firstboot, systemd completion and the login banner. Some systemd descriptions are truncated by the serial console, exactly as captured; the login banner and prompt are verbatim.",
+      html: `GNU GRUB  version 2.14
+
++----------------------------------------------------------------------------+
+| Ubuntu                                                                     |
+| Advanced options for Ubuntu                                                |
++----------------------------------------------------------------------------+
+
+     Use the ^ and v keys to select which entry is highlighted.
+      Press enter to boot the selected OS, \`e' to edit the commands
+      before booting or \`c' for a command-line.
+
+GRUB_FORCE_PARTUUID set, initrdless boot failed. Attempting with initrd.
+
+[    0.000000] Linux version 7.0.0-48-generic (x86_64-linux-gnu) ...
+[    0.000000] Command line: BOOT_IMAGE=/vmlinuz-7.0.0-48-generic root=PARTUUID=7675cc3e-3777-4a56-8406-61d2fed9e425 ro console=tty0 console=ttyS0,115200n8
+[    0.481618] printk: legacy console [tty0] enabled
+[    0.489291] printk: console [ttyS0] enabled
+...
+<span class="ok">[  OK  ]</span> Finished <span class="svc">artex-firstboot.service</span> -…appliance first-boot configuration.
+<span class="ok">[  OK  ]</span> Started <span class="svc">artex-console-tty1.service</span> - ARTEX appliance console on tty1.
+<span class="ok">[  OK  ]</span> Started <span class="svc">artex-console-ttyS0.servic…</span> appliance console on serial ttyS0.
+<span class="ok">[  OK  ]</span> Finished <span class="svc">artex-stack.service</span> - ARTEX appliance Compose stack.
+<span class="ok">[  OK  ]</span> Finished <span class="svc">artex-init.service</span> - ARTE…alization and WebUI password setup.
+<span class="ok">[  OK  ]</span> Reached target <span class="svc">multi-user.target</span> - Multi-User System.
+========================================================================
+  ARTEX OVA Appliance Console — Login
+========================================================================
+
+Log in with root or artex-admin credentials.
+Username [root]: `
+    },
+    {
+      id: "main-menu",
+      label: "Main menu",
+      kind: "live",
+      badge: "LIVE CAPTURE",
+      caption: "Live capture from the UEFI serial test log after login. The header is exactly 72 characters wide; the WebUI address is the guest’s primary IPv4 address.",
+      text: `========================================================================
+  ARTEX OVA Appliance
+  Host: artex-test   ARTEX: 0.7.3   WebUI: http://10.0.2.15:8787
+  Signed in as: root
+========================================================================
+
+  1) Status dashboard
+  2) Network & hostname
+  3) Timezone, NTP & DNS
+  4) Passwords & SSH keys
+  5) ARTEX service control & logs
+  6) Update & backup
+  7) Open shell
+  8) Reboot / shutdown
+  0) Log out
+
+Select: `
+    },
+    {
+      id: "status",
+      label: "Status dashboard",
+      kind: "live",
+      badge: "LIVE CAPTURE",
+      caption: "Live capture from the UEFI serial test log. Systemd boot messages interleaved on the raw serial console were removed; container rows are verbatim (some command strings are truncated by the console).",
+      text: `========================================================================
+  ARTEX OVA Appliance Console — Status
+========================================================================
+
+Hostname      : artex-test
+Timezone      : UTC
+ARTEX version : 0.7.3 (image tag 0.7.3)
+Appliance     : 1.0.0
+WebUI         : http://10.0.2.15:8787
+Worker count  : 1
+Worker memory : 1024 MiB
+WebUI ready   : True
+
+Containers:
+NAME                             IMAGE                               COMMAND                  SERVICE        CREATED          STATUS                    PORTS
+artex-appliance-artex-1          ghcr.io/baarai/artex:0.7.3          "/app/start.sh -addr…"   artex          42 seconds ago   Up 28 seconds             0.0.0.0:8787->8787/tcp, 127.0.0.1:8788->8788/tcp
+artex-appliance-artex-runner-1   ghcr.io/baarai/artex-runner:0.7.3   "/usr/local/bin/arte…"   artex-runner   43 seconds ago   Up 41 seconds (healthy)   8789/tcp
+artex-appliance-postgres-1       postgres:16-alpine                  "docker-entrypoint.s…"   postgres       43 seconds ago   Up 41 seconds (healthy)   5432/tcp
+
+Press Enter to continue...`
+    },
+    {
+      id: "network",
+      label: "Network & hostname",
+      kind: "mockup",
+      badge: "MOCKUP",
+      caption: "Network screen. Empty interface and empty CIDR mean auto-detect and DHCP; the guest currently uses a static address with the interface auto-detected.",
+      text: `========================================================================
+  ARTEX OVA Appliance Console — Network & Hostname
+========================================================================
+
+Hostname [artex-test]: artex-test
+Network interface (empty = auto-detect): 
+IP address/CIDR (empty = DHCP): 10.0.2.15/24
+Gateway (empty for DHCP): 10.0.2.2
+
+Network and hostname applied. Existing SSH sessions may be interrupted.
+Press Enter to continue...`
+    },
+    {
+      id: "time",
+      label: "Timezone, NTP & DNS",
+      kind: "mockup",
+      badge: "MOCKUP",
+      caption: "Timezone, NTP and DNS screen. Saving also re-applies netplan so the configured DNS servers are written to the network configuration.",
+      text: `========================================================================
+  ARTEX OVA Appliance Console — Timezone, NTP & DNS
+========================================================================
+
+Timezone (IANA name) [UTC]: UTC
+NTP servers (comma-separated) [pool.ntp.org]: pool.ntp.org
+DNS servers (comma-separated) [10.0.2.3]: 10.0.2.3
+
+Timezone, NTP and DNS applied.
+Press Enter to continue...`
+    },
+    {
+      id: "passwords",
+      label: "Passwords & SSH keys",
+      kind: "mockup",
+      badge: "MOCKUP",
+      caption: "Account and password management. Selecting [1] starts the hidden root-password prompt and confirmation; [4] adds an artex-admin SSH public key, [5] lists installed keys.",
+      text: `========================================================================
+  ARTEX OVA Appliance Console — Passwords & SSH Keys
+========================================================================
+
+[1] Change root console password
+[2] Change artex-admin console password
+[3] Change ARTEX WebUI admin password
+[4] Add SSH public key for artex-admin
+[5] Show SSH keys
+[0] Back
+Select: 1
+New root password: 
+New root password (confirm): 
+Root password changed.
+Press Enter to continue...`
+    },
+    {
+      id: "update",
+      label: "Update & backup",
+      kind: "mockup",
+      badge: "MOCKUP",
+      caption: "Update menu. Online GHCR updates are the primary path; offline bundles are the fallback. This example shows the result of [1] Check for online ARTEX updates.",
+      text: `========================================================================
+  ARTEX OVA Appliance Console — Update & Backup
+========================================================================
+
+[1] Check for online ARTEX updates (BaaRai/ARTEX GitHub releases)
+[2] Install online ARTEX update (GHCR images, primary)
+[3] Install offline update bundle (.tar.gz, fallback)
+[4] Create backup now
+[5] List backups
+[6] Roll back to a backup
+[7] Apply Ubuntu point/security updates
+[8] Reboot appliance
+[0] Back
+Select: 1
+
+Installed ARTEX: 0.7.3
+Latest release  : 0.7.3 (v0.7.3)
+Update available: False
+Release page    : https://github.com/BaaRai/ARTEX/releases/tag/v0.7.3
+Press Enter to continue...`
+    },
+    {
+      id: "rollback",
+      label: "Rollback",
+      kind: "mockup",
+      badge: "MOCKUP",
+      caption: "Rollback flow from the same Update & Backup screen. Selecting [6] lists backups, then asks for confirmation before restoring files, the database dump and the pre-update PostgreSQL image tag.",
+      text: `========================================================================
+  ARTEX OVA Appliance Console — Update & Backup
+========================================================================
+
+[1] Check for online ARTEX updates (BaaRai/ARTEX GitHub releases)
+[2] Install online ARTEX update (GHCR images, primary)
+[3] Install offline update bundle (.tar.gz, fallback)
+[4] Create backup now
+[5] List backups
+[6] Roll back to a backup
+[7] Apply Ubuntu point/security updates
+[8] Reboot appliance
+[0] Back
+Select: 6
+
+Backups:
+1. pre-update-20261231-235437  ARTEX 0.7.3
+2. pre-update-20261231-232007  ARTEX 0.7.2
+Backup number (empty = latest pre-update backup): 
+Roll back to pre-update-20261231-235437? The stack will be restarted (y/N) [n]: y
+
+Rollback succeeded: rolled back to backup pre-update-20261231-235437 (ARTEX 0.7.3)
+Press Enter to continue...`
+    },
+    {
+      id: "service",
+      label: "Service control & logs",
+      kind: "mockup",
+      badge: "MOCKUP",
+      caption: "ARTEX service control. Selecting [5] prints the raw /api/health and /api/ready responses; [6] tails the last 100 ARTEX log lines.",
+      text: `========================================================================
+  ARTEX OVA Appliance Console — ARTEX Service Control & Logs
+========================================================================
+
+[1] Status
+[2] Start
+[3] Stop
+[4] Restart
+[5] Health and readiness
+[6] Last 100 ARTEX log lines
+[0] Back
+Select: 5
+
+/api/health: 200 {'build': {'version': '0.7.3', 'commit': '13afe834033e8f46014b60936cf97fd27581476d', 'go_version': 'go1.26.12'}, 'isolation': {'mode': 'isolated'}, 'ok': True, 'service': 'artex', 'version': '0.7.3'}
+/api/ready : 200 {'ready': True}
+Press Enter to continue...`
+    },
+    {
+      id: "first-run",
+      label: "First-run configuration",
+      kind: "mockup",
+      badge: "MOCKUP",
+      caption: "First-run wizard shown when no deploy-time configuration is present (for example when a hypervisor does not inject OVF properties). This excerpt shows the hostname, timezone, NTP, DNS, network, password and worker prompts; the wizard continues with optional heavy-worker, MCP and LLM settings.",
+      text: `========================================================================
+  ARTEX OVA Appliance Console — First-Run Configuration
+========================================================================
+
+No deploy-time configuration was found. Enter the appliance settings.
+Defaults are shown in brackets; press Enter to accept.
+
+Hostname [artex-appliance]: artex-appliance
+Timezone (IANA) [UTC]: UTC
+NTP servers (comma-separated) [pool.ntp.org]: pool.ntp.org
+DNS servers (comma-separated) [1.1.1.1,9.9.9.9]: 1.1.1.1,9.9.9.9
+Network interface (empty = auto-detect): ens3
+IP address/CIDR (empty = DHCP): 10.0.2.15/24
+Gateway (empty for DHCP): 10.0.2.2
+Root console password (12+ chars, 2 character classes): 
+Root console password (confirm): 
+artex-admin password (empty = root password): 
+ARTEX WebUI admin password (12+ chars): 
+ARTEX WebUI admin password (confirm): 
+SSH public key for artex-admin (optional): ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITestKey user@example
+Concurrent ARTEX workers [3]: 3
+Standard worker memory in MiB [2048]: 2048
+Configure optional heavy-worker, MCP and LLM settings now? (y/N) [n]: 
+
+Applying configuration and starting ARTEX. This can take several minutes...
+Configuration applied successfully.
+ARTEX WebUI: http://10.0.2.15:8787
+Press Enter to continue to login...`
+    }
+  ];
+
+  const nav = document.getElementById("screens");
+  const screenEl = document.getElementById("screen");
+  const badgeEl = document.getElementById("badge");
+  const noteKindEl = document.getElementById("note-kind");
+  const noteTitleEl = document.getElementById("note-title");
+  const captionEl = document.getElementById("caption");
+  const screenNameEl = document.getElementById("screen-name");
+  const consoleWindow = document.getElementById("console-window");
+
+  let activeId = "main-menu";
+
+  function makeButton(screen) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "screen-btn";
+    btn.dataset.screen = screen.id;
+    btn.setAttribute("aria-current", screen.id === activeId ? "true" : "false");
+
+    const dot = document.createElement("i");
+    dot.className = "dot " + screen.kind;
+    dot.setAttribute("aria-hidden", "true");
+
+    const label = document.createElement("span");
+    label.textContent = screen.label;
+
+    btn.appendChild(dot);
+    btn.appendChild(label);
+    btn.addEventListener("click", () => render(screen.id));
+    return btn;
+  }
+
+  function render(id) {
+    const screen = screens.find((item) => item.id === id) || screens[0];
+    activeId = screen.id;
+
+    screenEl.innerHTML = "";
+    if (screen.html) {
+      screenEl.innerHTML = screen.html;
+    } else {
+      screenEl.textContent = screen.text;
+    }
+
+    const cursor = document.createElement("span");
+    cursor.className = "cursor";
+    cursor.setAttribute("aria-hidden", "true");
+    screenEl.appendChild(cursor);
+
+    badgeEl.textContent = screen.badge;
+    badgeEl.className = "badge " + screen.kind;
+    noteKindEl.textContent = screen.badge;
+    noteKindEl.className = "note-kind " + screen.kind;
+    noteTitleEl.textContent = screen.label;
+    screenNameEl.textContent = screen.label;
+    captionEl.textContent = screen.caption;
+    consoleWindow.dataset.kind = screen.kind;
+    if (location.hash.slice(1) !== screen.id) {
+      history.replaceState(null, "", "#" + screen.id);
+    }
+
+    nav.querySelectorAll(".screen-btn").forEach((btn) => {
+      btn.setAttribute("aria-current", btn.dataset.screen === screen.id ? "true" : "false");
+    });
+  }
+
+  screens.forEach((screen) => nav.appendChild(makeButton(screen)));
+
+  const hashScreen = screens.find((screen) => screen.id === location.hash.slice(1));
+  render(hashScreen ? hashScreen.id : activeId);
+
+  window.addEventListener("hashchange", () => {
+    const screen = screens.find((item) => item.id === location.hash.slice(1));
+    if (screen) render(screen.id);
+  });
+</script>
+</body>
+</html>

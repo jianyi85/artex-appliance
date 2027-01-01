@@ -1,0 +1,6 @@
+# Appliance packaging overlay. Keeps the upstream ARTEX compose file intact.
+# The baked PostgreSQL image is loaded as the tag postgres:16-alpine; online
+# updates pull the compose-pinned digest and retag it to this local tag.
+services:
+  postgres:
+    image: postgres:16-alpine

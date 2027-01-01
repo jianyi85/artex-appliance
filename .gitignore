@@ -1,0 +1,6 @@
+# Local build artifacts, raw disks, caches, logs and browser temp data.
+build/
+.chrome-tmp/
+out/*.ova
+out/*.tar.gz
+out/artex-appliance-1.0.0/*.vmdk

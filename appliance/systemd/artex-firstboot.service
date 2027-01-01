@@ -1,0 +1,15 @@
+[Unit]
+Description=ARTEX appliance first-boot configuration
+After=network.target artex-growroot.service
+ConditionPathExists=!/var/lib/artex-appliance/config.json
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=ARTEX_APPLIANCE_DIR=/opt/artex-appliance
+Environment=ARTEX_APPLIANCE_STATE_DIR=/var/lib/artex-appliance
+ExecStart=/usr/bin/python3 /opt/artex-appliance/bin/artex-firstboot.py --boot
+TimeoutStartSec=1800
+
+[Install]
+WantedBy=multi-user.target

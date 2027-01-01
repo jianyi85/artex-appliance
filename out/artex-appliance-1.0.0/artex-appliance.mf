@@ -1,0 +1,2 @@
+SHA256(artex-appliance.ovf)= 19f31db047a2451a7e52aeaeeb71e6ab566edda5f3642b07421f8eb71bf49cbc
+SHA256(artex-appliance-disk1.vmdk)= 73371bce3312d3189a16cededa6729ebc2a8b01db3788289ced5b5683aff68da

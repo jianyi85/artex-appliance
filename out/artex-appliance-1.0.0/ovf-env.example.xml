@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Example OVF environment for a Proxmox seed ISO. Change every value. -->
+<Environment xmlns="http://schemas.dmtf.org/ovf/environment/1"
+             xmlns:ovf="http://schemas.dmtf.org/ovf/environment/1">
+  <PropertySection>
+    <Property ovf:key="artex.hostname" ovf:value="artex-appliance"/>
+    <Property ovf:key="artex.timezone" ovf:value="UTC"/>
+    <Property ovf:key="artex.ntp_servers" ovf:value="pool.ntp.org"/>
+    <Property ovf:key="artex.dns_servers" ovf:value="1.1.1.1,9.9.9.9"/>
+    <Property ovf:key="artex.network_interface" ovf:value=""/>
+    <Property ovf:key="artex.ip_address" ovf:value="192.168.1.50/24"/>
+    <Property ovf:key="artex.gateway" ovf:value="192.168.1.1"/>
+    <Property ovf:key="artex.root_password" ovf:value="Change-This-Password-1"/>
+    <Property ovf:key="artex.admin_password" ovf:value="Change-This-Password-1"/>
+    <Property ovf:key="artex.webui_password" ovf:value="Change-This-Password-1"/>
+    <Property ovf:key="artex.ssh_public_key" ovf:value="ssh-ed25519 AAAA... user@example"/>
+    <Property ovf:key="artex.worker_count" ovf:value="3"/>
+    <Property ovf:key="artex.worker_memory_mib" ovf:value="2048"/>
+    <Property ovf:key="artex.llm_provider" ovf:value=""/>
+    <Property ovf:key="artex.llm_model" ovf:value=""/>
+    <Property ovf:key="artex.llm_base_url" ovf:value=""/>
+    <Property ovf:key="artex.llm_api_key" ovf:value=""/>
+  </PropertySection>
+</Environment>

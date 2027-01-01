@@ -1,0 +1,12 @@
+[Unit]
+Description=Grow ARTEX appliance root filesystem
+After=local-fs.target
+Before=artex-firstboot.service artex-stack.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/artex-appliance/bin/artex-growroot.sh
+
+[Install]
+WantedBy=multi-user.target

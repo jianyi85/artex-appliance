@@ -1,0 +1,16 @@
+[Unit]
+Description=ARTEX appliance initialization and WebUI password setup
+After=artex-stack.service
+Wants=artex-stack.service
+ConditionPathExists=/var/lib/artex-appliance/config.json
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=ARTEX_APPLIANCE_DIR=/opt/artex-appliance
+Environment=ARTEX_APPLIANCE_STATE_DIR=/var/lib/artex-appliance
+ExecStart=/usr/bin/python3 /opt/artex-appliance/bin/artex-init.py --boot
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target
