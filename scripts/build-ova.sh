@@ -26,7 +26,7 @@ fi
 
 if [ ! -f "$RAW" ]; then
   echo "provisioned raw image not found: $RAW" >&2
-  echo "Run build/provision.sh inside the privileged linux/amd64 builder first." >&2
+  echo "Run scripts/provision.sh inside the privileged linux/amd64 builder first." >&2
   exit 1
 fi
 mkdir -p "$OUT"

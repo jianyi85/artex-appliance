@@ -205,13 +205,13 @@ Steps:
 # 1. Provision the raw disk in a privileged linux/amd64 container.
 #    Example container: docker run -d --name artex-provision --platform linux/amd64 \
 #      --privileged -v "$PWD/artex-appliance:/appliance" ubuntu:26.04 sleep infinity
-docker exec artex-provision bash /appliance/build/provision.sh
+docker exec artex-provision bash /appliance/scripts/provision.sh
 
 # 2. Build the OVA and unpacked directory on the host.
-bash artex-appliance/build/build-ova.sh
+bash artex-appliance/scripts/build-ova.sh
 
 # 3. Build the offline update bundle on the host (requires host Docker with baked images).
-bash artex-appliance/build/make-bundle.sh
+bash artex-appliance/scripts/make-bundle.sh
 ```
 
 The provisioned disk is `build/work/artex-appliance.raw` (100 GiB sparse). `build-ova.sh` converts it to `build/work/artex-appliance-disk1.vmdk` with `qemu-img convert -f raw -O vmdk -o subformat=streamOptimized,adapter_type=lsilogic,compat6=on -c`, generates the OVF from `appliance/ovf/artex-appliance.ovf.template`, writes `artex-appliance.mf` and `SHA256SUMS`, and creates the OVA with Python's `tarfile` in USTAR format.

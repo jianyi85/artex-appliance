@@ -693,7 +693,7 @@ class BuildArtifactTests(unittest.TestCase):
             subprocess.run(
                 [
                     sys.executable,
-                    str(ROOT / "build" / "make-ova.py"),
+                    str(ROOT / "scripts" / "make-ova.py"),
                     "--appliance-dir", str(ROOT / "appliance"),
                     "--work", str(work),
                     "--out", str(out),
