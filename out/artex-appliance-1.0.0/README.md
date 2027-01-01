@@ -7,6 +7,22 @@ This directory builds a self-contained ARTEX appliance for VMware (vSphere/ESXi,
 - Base OS: Ubuntu 26.04 LTS Minimal cloud image, amd64, converted to a streamOptimized VMDK
 - ARTEX images baked in: `artex`, `artex-runner`, `artex-worker`, `artex-egress-proxy`, plus PostgreSQL 16 Alpine
 
+## GitHub repository and release
+
+Source, tests, README, previews and build scripts are in the private repository:
+https://github.com/jianyi85/artex-appliance
+
+The v1.0.0 release publishes the OVA and offline bundle:
+https://github.com/jianyi85/artex-appliance/releases/tag/v1.0.0
+
+GitHub's per-release-asset limit rejects files of 2 GiB or more, so the 3.13 GB OVA and 2.30 GB offline bundle are split into two `.part` files each. Download all four `.part` files plus `SHA256SUMS.parts`, `SHA256SUMS.originals` and `reassemble.py` from the release into one directory, then run:
+
+```bash
+python3 reassemble.py
+```
+
+The script verifies each part's SHA256, concatenates the parts, and verifies the reassembled file's SHA256 against the original checksum. The unpacked VMDK is inside the OVA and is not uploaded separately. The `build/` and `.chrome-tmp/` folders are excluded from the repository.
+
 ## Deliverables
 
 | File | Purpose |
