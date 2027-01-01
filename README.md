@@ -1,11 +1,23 @@
 # ARTEX OVA Appliance
 
+> **Security disclaimer:** ARTEX is a red-team / security-research tool intended only for authorized security testing and research on systems you own or are permitted to test. It is a legitimate tool for defenders and researchers, but it can be misused; unauthorized access or unethical hacking is prohibited and may be illegal. The author/publisher takes no responsibility for how the tool is used. See [DISCLAIMER.md](DISCLAIMER.md) for the full disclaimer.
+
 This directory builds a self-contained ARTEX appliance for VMware (vSphere/ESXi, Workstation/Fusion) and Proxmox VE. It is **not an official ARTEX OVA**: ARTEX upstream ships ZIP builds, SBOM and checksums, not an OVA. The appliance packages upstream **ARTEX v0.7.3** from [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) without modifying its application code, on **Ubuntu 26.04 LTS Minimal (amd64)**.
 
 - ARTEX version: `0.7.3` (tag `v0.7.3`, image revision `13afe834033e8f46014b60936cf97fd27581476d`)
 - Appliance version: `1.0.0`
 - Base OS: Ubuntu 26.04 LTS Minimal cloud image, amd64, converted to a streamOptimized VMDK
 - ARTEX images baked in: `artex`, `artex-runner`, `artex-worker`, `artex-egress-proxy`, plus PostgreSQL 16 Alpine
+
+## VM Console Preview
+
+The appliance boots to a text console on `tty1` and serial `ttyS0`. These screenshots are live captures from the appliance's serial console:
+
+![ARTEX OVA Appliance console — boot and login](out/artex-console-preview-boot.png)
+
+![ARTEX OVA Appliance console — main menu](out/artex-console-preview-main.png)
+
+The interactive preview, including additional source-derived mockups, is in [`out/artex-console-preview.html`](out/artex-console-preview.html).
 
 ## GitHub repository and release
 
